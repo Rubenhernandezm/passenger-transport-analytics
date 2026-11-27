@@ -73,7 +73,7 @@ The full list, with the handling chosen for each one, is in [`docs/data-quality.
 Requirements: Docker Desktop. Power BI Desktop (Windows) for the report.
 
 ```bash
-git clone https://github.com/Rubenhernandezm/passenger-transport-analytics.git
+git clone [https://github.com/Rubenhernandezm/passenger-transport-analytics.git](https://github.com/Rubenhernandezm/passenger-transport-analytics.git)
 cd passenger-transport-analytics
 cp .env.example .env        # then set your own SA password
 docker compose up
@@ -96,13 +96,18 @@ python -m unittest discover tests
 
 ## Report
 
-<!-- Add your screenshots after building the .pbix on the synthetic data -->
-| Sales | Fleet costs | Data quality |
+| Sales Overview | Fleet & Fuel Costs | Data Quality Audit |
 | --- | --- | --- |
-| ![Sales](docs/img/sales.png) | ![Fleet](docs/img/fleet.png) | ![Data quality](docs/img/data-quality.png) |
+| ![Sales Overview](docs/img/sales.png) | ![Fleet & Fuel Costs](docs/img/fleet.png) | ![Data Quality Audit](docs/img/data-quality.png) |
 
 Page layout and measures: [`powerbi/report-layout.md`](powerbi/report-layout.md),
 [`powerbi/measures.dax`](powerbi/measures.dax).
+
+## Key insights
+
+- **Data quality isolation:** 225 anomalous records are flagged and excluded prior to KPI aggregation—222 fuel-card alerts (suspect odometer readings, refunds, and retired or unknown vehicles), 2 telematics outliers, and 1 future-dated sales line (`2052-05-23`).
+- **Commercial performance:** Valid net sales reach €459.0K (+28.6% YoY), led by national charter services (67.5% of total revenue) and concentrated across top corporate accounts.
+- **Fleet cost structure:** Fuel represents 98.5% of total fleet-card expenditure (€59.7K out of €60.6K), averaging €0.44 per kilometre over 126K km driven.
 
 ## Design decisions
 
