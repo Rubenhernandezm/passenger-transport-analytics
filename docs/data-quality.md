@@ -21,7 +21,7 @@ be a real event. Deleting it would hide the problem from the people who can fix 
 | Used-vehicle sales share accounting group 1 with transport, so the group filter alone lets them in | Extra scope filter `product_id <> 3` | `fact_sales`, `dim_product` |
 | `posting_date` is a copy of the delivery-note header, not the service date | Business date = `service_date` (check 3 in `04_checks.sql` shows how often they differ) | `fact_sales` |
 | Zero-amount reference lines required by public-sector contracts | Flag `is_administrative_line`; excluded from service counts | `fact_sales` |
-| A service date typed with the wrong year (2052) | Flag `is_future_date`; excluded from sales KPIs | `fact_sales` |
+| A service date typed with the wrong year (2052) | Flag `is_future_date` when the service date falls more than a year after the posting date; excluded from sales KPIs | `fact_sales` |
 | Most regular lines have the code as their name | Flag `is_name_only_code` | `dim_product` |
 | A regular line with no tariff in the catalogue | Flag `is_zero_tariff` (only for regular lines: charters are priced line by line) | `dim_product` |
 | The customer master has no usable segment field; the country field is almost always empty | `customer_type` derived from the tax ID format; "Foreign" labelled as probable | `dim_customer` |
@@ -34,7 +34,7 @@ be a real event. Deleting it would hide the problem from the people who can fix 
 | Dates delivered as `YYYYMMDD` integers | Converted with `TRY_CONVERT` | `fact_fleet_expense` |
 | Product names in free text with many spellings, in two languages | Mapped to five expense types | `fact_fleet_expense` |
 | Refunds as negative rows | Kept with their sign (totals net out); flag `is_refund` | `fact_fleet_expense` |
-| Odometer missing (0) or with an extra digit | Flag `is_odometer_suspect`; 0 turned into NULL | `fact_fleet_expense` |
+| Odometer missing (0) or with an extra digit on a fuel purchase | Flag `is_odometer_suspect` (fuel only: tolls, washes and AdBlue have no reading); 0 turned into NULL | `fact_fleet_expense` |
 | A hired coach refuelled with a company card: plate not in the fleet register | Flag `is_unknown_vehicle` | `fact_fleet_expense` |
 | A fuel card still used after its coach was retired | Flag `is_outside_fleet_period` | `fact_fleet_expense` |
 | Brand written in several ways (MAN, Man, MAN / IRIZAR, MERCEDES BENZ...) | Normalised; raw value kept | `dim_vehicle` |
