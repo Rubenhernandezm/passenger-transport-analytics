@@ -34,8 +34,9 @@ SELECT
     CASE WHEN l.product_id NOT IN (1, 2) THEN 1 ELSE 0 END        AS is_regular_line,
     -- zero-amount reference lines required by public-sector contracts: not services
     CASE WHEN l.amount = 0 THEN 1 ELSE 0 END                      AS is_administrative_line,
-    -- kept visible instead of filtered out, so it can be reviewed as an incident
-    CASE WHEN l.service_date > CAST(GETDATE() AS date) THEN 1 ELSE 0 END AS is_future_date
+    -- a service more than a year after its posting date is a typo (e.g. 2052), not a booking;
+    -- compared with posting_date instead of GETDATE() so the result does not depend on the run date
+    CASE WHEN DATEDIFF(day, l.posting_date, l.service_date) > 365 THEN 1 ELSE 0 END AS is_future_date
 FROM src.sales_lines AS l
 JOIN src.products AS p
      ON p.company_id = l.company_id
@@ -78,8 +79,10 @@ SELECT
     CASE WHEN v.vehicle_id IS NOT NULL
           AND (d.operation_date < v.fleet_start_date
                OR d.operation_date > v.fleet_end_date) THEN 1 ELSE 0 END AS is_outside_fleet_period,
-    -- missing reading (0) or an impossible value (an extra digit typed)
-    CASE WHEN t.odometer_km = 0 OR t.odometer_km > 2000000 THEN 1 ELSE 0 END AS is_odometer_suspect
+     -- fuel only: missing reading (0) or an impossible value (an extra digit typed);
+    -- tolls, washes and AdBlue purchases never carry a reading
+    CASE WHEN e.expense_type = 'Fuel'
+          AND (t.odometer_km = 0 OR t.odometer_km > 2000000) THEN 1 ELSE 0 END AS is_odometer_suspect
 FROM src.fuel_card_transactions AS t
 CROSS APPLY (SELECT TRY_CONVERT(date, CONVERT(char(8), t.operation_date), 112) AS operation_date) AS d
 CROSS APPLY (
