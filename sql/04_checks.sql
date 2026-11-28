@@ -73,3 +73,20 @@ FROM dw.dim_customer
 GROUP BY customer_type
 ORDER BY customers DESC;
 GO
+/* --------------------------------------------------------------------------
+   8. Assertions: stop the load if the model breaks one of its own rules.
+   Each THROW makes loader/load.py, and therefore the CI pipeline, fail.
+   -------------------------------------------------------------------------- */
+IF EXISTS (SELECT 1 FROM dw.fact_fleet_expense WHERE expense_type = 'Other')
+    THROW 50001, 'Unmapped fuel-card products in dw.fact_fleet_expense', 1;
+GO
+IF EXISTS (SELECT 1 FROM dw.fact_fleet_expense WHERE operation_date IS NULL)
+    THROW 50002, 'Fuel-card dates that could not be converted', 1;
+GO
+IF EXISTS (SELECT line_id FROM dw.fact_sales GROUP BY line_id HAVING COUNT(*) > 1)
+    THROW 50003, 'Joins in dw.fact_sales multiply service lines', 1;
+GO
+IF EXISTS (SELECT telematics_id, month_end FROM dw.fact_telematics
+           GROUP BY telematics_id, month_end HAVING COUNT(*) > 1)
+    THROW 50004, 'Joins in dw.fact_telematics multiply vehicle-months', 1;
+GO
