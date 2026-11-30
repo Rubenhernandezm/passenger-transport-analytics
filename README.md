@@ -186,6 +186,7 @@ SQL Server 2022 (T-SQL views) · Python (data generation and loading) · Docker 
 
 ## Next steps
 
+- Add an owner, a status (pending, reviewed, fixed at source), a review date and the days open to each incident, so the audit page shows whether the backlog shrinks and how fast.
 - Orchestrate the load with a scheduler (Airflow or Kestra) instead of a one-shot container.
 - Move the transformations to dbt models with tests.
 - Save the report as a Power BI Project (PBIP) so report changes can be reviewed in Git.
